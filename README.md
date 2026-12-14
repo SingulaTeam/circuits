@@ -41,6 +41,14 @@ The public signals are in that order: `merkleRoot, nullifier, message, scope, wi
 
 The settlement names the proving key for every window on chain: `RightVerifiers.verifierAt(window).provingKeyHash()` is the SHA-256 of the zkey file. A new key takes effect from a window on, without a new release of anything that proves.
 
+Every key is published as a release of this repository, at an address made from its hash:
+
+```text
+https://github.com/SingulaTeam/circuits/releases/download/key-<sha256>/singula-right-32.zkey
+```
+
+`<sha256>` is the hash the chain names, in lowercase hex. A client that does not carry the key a window needs downloads it from there once and keeps it. The Rust SDK does this by itself, and an application can point it at a mirror instead. The source need not be trusted: a client checks the file against the hash on chain before it proves with it.
+
 A witness graph ends with metadata whose order of input names differs from one build to the next, so a graph is compared by its nodes. [`scripts/checksums.mjs`](scripts/checksums.mjs) shows how.
 
 ## Building and checking
