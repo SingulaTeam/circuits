@@ -1,0 +1,4 @@
+node_modules/
+build/
+# build-circuit writes it to the working directory.
+log_input_signals.txt

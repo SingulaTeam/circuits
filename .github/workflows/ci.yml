@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  # The tool versions the artifacts were built with; a change here is a
+  # change of artifacts, and CHECKSUMS must say so.
+  CIRCOM_TAG: v2.2.2
+  # circom-witnesscalc's build-circuit/v0.1.1, the last release that writes
+  # wtns.graph.001, the format the SDKs read.
+  WITNESSCALC_REV: 2369d75454d74db4fd00e558b558e8c2c4287d85
+
+jobs:
+  reproduce:
+    name: Reproducible build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+
+      - id: tools
+        uses: actions/cache@v4
+        with:
+          path: ~/tools
+          key: tools-${{ runner.os }}-circom-${{ env.CIRCOM_TAG }}-witnesscalc-${{ env.WITNESSCALC_REV }}
+      - if: steps.tools.outputs.cache-hit != 'true'
+        uses: dtolnay/rust-toolchain@stable
+      - if: steps.tools.outputs.cache-hit != 'true'
+        name: Build circom, build-circuit and calc-witness
+        run: |
+          sudo apt-get update && sudo apt-get install -y protobuf-compiler
+          cargo install --locked --root ~/tools --git https://github.com/iden3/circom --tag "$CIRCOM_TAG" circom
+          cargo install --locked --root ~/tools --git https://github.com/iden3/circom-witnesscalc --rev "$WITNESSCALC_REV" build-circuit
+          cargo install --locked --root ~/tools --git https://github.com/iden3/circom-witnesscalc --rev "$WITNESSCALC_REV" circom-witnesscalc --bin calc-witness
+      - run: echo "$HOME/tools/bin" >> "$GITHUB_PATH"
+
+      - run: scripts/check.sh

@@ -1,0 +1,7 @@
+singula-circuits builds on the following third-party work.
+
+circuits/singula-right.circom
+    Extends the Semaphore v4 circuit (semaphore.circom of
+    @semaphore-protocol/circuits): the same identity, Merkle tree and
+    nullifier, with the leaf carrying the subscription's term.
+    Semaphore is MIT licensed, © Ethereum Foundation.

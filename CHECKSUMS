@@ -1,0 +1,5 @@
+# SHA-256 of what scripts/build.sh produces; scripts/check.sh compares.
+# A .graph is hashed up to its metadata, which varies between builds: see
+# scripts/checksums.mjs.
+7ec194ca8ba1f1a9f7b7c74fc20834aa3e7b175546f66a957d9aef6d67597baa  build/singula-right.r1cs
+fcf2a6a33df8d6eee603bf79d424d5c863e40796d70e5ab785acb55c16a8944e  build/singula-right.graph
